@@ -186,6 +186,7 @@ function getElementTextList() {
 
         'input-gemini-api-key': ['API Key', 'API金钥', 'API Key'],
         'input-gemini-model': ['模型', '模型', 'Model'],
+        'select-gemini-thinking-level': ['思考強度', '思考强度', 'Thinking Level'],
 
         'input-cohere-token': ['API Key', 'API金钥', 'API Key'],
         'input-cohere-model': ['模型', '模型', 'Model'],
@@ -332,6 +333,15 @@ function getElementTextList() {
 
         // read log
         none: ['無', '无', 'None'],
+
+        // gemini thinking level
+        default: ['預設', '默认', 'Default'],
+        off: ['關閉', '关闭', 'Off'],
+        minimal: ['極低', '极低', 'Minimal'],
+        low: ['低', '低', 'Low'],
+        medium: ['中', '中', 'Medium'],
+        high: ['高', '高', 'High'],
+        xhigh: ['極高', '极高', 'Extra High'],
       },
       p: {
         'p-ai-warning': ['* 注意：AI翻譯需事先設定API才能使用', '* 注意：AI翻译需事先设定API才能使用', '* Please setup API settings before using AI translator'],

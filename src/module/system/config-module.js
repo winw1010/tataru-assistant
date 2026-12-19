@@ -80,6 +80,7 @@ const defaultConfig = {
     claudeModel: 'claude-sonnet-5',
     geminiApiKey: '',
     geminiModel: 'gemini-3.8-flash',
+    geminiThinkingLevel: 'default',
     cohereToken: '',
     cohereModel: 'command-a-03-2025',
     kimiToken: '',
@@ -325,6 +326,16 @@ function fixConfig(config) {
     // fix chat length
     if (config.ai.chatLength <= 0) {
       config.ai.chatLength = 1;
+    }
+  } catch (error) {
+    error;
+  }
+
+  try {
+    // fix gemini thinking level
+    const validGeminiLevels = ['default', 'off', 'minimal', 'low', 'medium', 'high', 'xhigh'];
+    if (!validGeminiLevels.includes(config.api.geminiThinkingLevel)) {
+      config.api.geminiThinkingLevel = defaultConfig.api.geminiThinkingLevel;
     }
   } catch (error) {
     error;

@@ -588,6 +588,10 @@ function getOptionList() {
       ['input-gemini-model', 'value'],
       ['api', 'geminiModel'],
     ],
+    [
+      ['select-gemini-thinking-level', 'value'],
+      ['api', 'geminiThinkingLevel'],
+    ],
 
     [
       ['input-gpt-api-key', 'value'],

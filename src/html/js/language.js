@@ -107,6 +107,7 @@ function getElementTextList() {
         'button-save-default-config': ['預設(Default)', '预设(Default)', 'Default'],
 
         'button-api-settings': ['API設定', 'API设定', 'API Settings'],
+        'button-get-gemini-models': ['查詢模型', '查询模型', 'Fetch Models'],
 
         'button-google-credential': ['開啟Google憑證檔案', '开启Google凭证档案', 'Open Google Credential File'],
         'button-google-credential-view': ['查看憑證檔案', '查看凭证档案', 'View Credential File'],
@@ -186,6 +187,7 @@ function getElementTextList() {
 
         'input-gemini-api-key': ['API Key', 'API金钥', 'API Key'],
         'input-gemini-model': ['模型', '模型', 'Model'],
+        'select-gemini-model-list': ['選擇可用模型', '选择可用模型', 'Select Available Model'],
 
         'input-cohere-token': ['API Key', 'API金钥', 'API Key'],
         'input-cohere-model': ['模型', '模型', 'Model'],
@@ -332,6 +334,9 @@ function getElementTextList() {
 
         // read log
         none: ['無', '无', 'None'],
+
+        // gemini model select
+        'gemini-model-select': ['請選擇模型', '请选择模型', 'Select a model'],
       },
       p: {
         'p-ai-warning': ['* 注意：AI翻譯需事先設定API才能使用', '* 注意：AI翻译需事先设定API才能使用', '* Please setup API settings before using AI translator'],

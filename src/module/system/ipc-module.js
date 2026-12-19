@@ -54,6 +54,9 @@ const jsonEntry = require('../fix/json-entry');
 // json function
 const jsonFunction = require('../fix/json-function');
 
+// gemini
+const gemini = require('../translator/gemini');
+
 // google tts
 const googleTTS = require('../translator/google-tts');
 
@@ -677,6 +680,17 @@ function setTranslationChannel() {
     }
 
     event.sender.send('show-translation', translatedText, dialogData.translation.to);
+  });
+
+  // get gemini models
+  ipcMain.handle('get-gemini-models', async (event, apiKey = '') => {
+    try {
+      const models = await gemini.getModelList(apiKey);
+      return { success: true, models };
+    } catch (error) {
+      console.log(error);
+      return { success: false, error: '' + error, models: [] };
+    }
   });
 
   // google tts

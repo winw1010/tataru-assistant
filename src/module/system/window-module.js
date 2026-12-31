@@ -12,8 +12,19 @@ const chatCodeModule = require('./chat-code-module');
 // file module
 const fileModule = require('./file-module');
 
-// window list
-let windowList = {};
+// window id list
+const windowIdList = {};
+
+// set window
+function setWindow(windowName, windowId) {
+  windowIdList[windowName] = windowId;
+}
+
+// get window
+function getWindow(windowName) {
+  const windowId = windowIdList[windowName];
+  return BrowserWindow.fromId(windowId);
+}
 
 // create window
 function createWindow(windowName, data = null) {
@@ -54,8 +65,8 @@ function createWindow(windowName, data = null) {
       },
     });
 
-    // fix title bar (workaround)
-    //fixTitleBar(appWindow);
+    // save window id
+    setWindow(windowName, appWindow.id);
 
     // load html
     appWindow.loadFile(fileModule.getAppPath(`src/html/${windowName}.html`));
@@ -163,12 +174,6 @@ function createWindow(windowName, data = null) {
       default:
         break;
     }
-
-    // devtools
-    //window.webContents.openDevTools({ mode: 'detach' });
-
-    // save window
-    setWindow(windowName, appWindow);
   } catch (error) {
     console.log(error);
   }
@@ -253,7 +258,7 @@ function getWindowSize(windowName, config) {
 
     case 'capture-edit':
       {
-        const indexBounds = windowList['index'].getContentBounds();
+        const indexBounds = getWindow('index').getContentBounds();
         bounds.width = parseInt(displayLength * 0.6);
         bounds.height = parseInt(displayLength * 0.3);
         bounds.minWidth = bounds.width;
@@ -264,7 +269,7 @@ function getWindowSize(windowName, config) {
 
     case 'config':
       {
-        const indexBounds = windowList['index'].getContentBounds();
+        const indexBounds = getWindow('index').getContentBounds();
         bounds.width = parseInt(displayLength * 0.26);
         bounds.height = parseInt(displayLength * 0.47);
         bounds.minWidth = bounds.width;
@@ -275,7 +280,7 @@ function getWindowSize(windowName, config) {
 
     case 'dictionary':
       {
-        const indexBounds = windowList['index'].getContentBounds();
+        const indexBounds = getWindow('index').getContentBounds();
         bounds.width = parseInt(displayLength * 0.27);
         bounds.height = parseInt(displayLength * 0.4);
         bounds.minWidth = bounds.width;
@@ -286,8 +291,8 @@ function getWindowSize(windowName, config) {
 
     case 'edit':
       {
-        const indexBounds = windowList['index'].getContentBounds();
-        bounds.width = parseInt(displayLength * 0.45);
+        const indexBounds = getWindow('index').getContentBounds();
+        bounds.width = parseInt(displayLength * 0.3);
         bounds.height = parseInt(displayLength * 0.45);
         bounds.minWidth = bounds.width;
         bounds.minHeight = bounds.height;
@@ -297,7 +302,7 @@ function getWindowSize(windowName, config) {
 
     case 'custom':
       {
-        const indexBounds = windowList['index'].getContentBounds();
+        const indexBounds = getWindow('index').getContentBounds();
         bounds.width = parseInt(displayLength * 0.4);
         bounds.height = parseInt(displayLength * 0.4);
         bounds.minWidth = bounds.width;
@@ -308,7 +313,7 @@ function getWindowSize(windowName, config) {
 
     case 'read-log':
       {
-        const indexBounds = windowList['index'].getContentBounds();
+        const indexBounds = getWindow('index').getContentBounds();
         bounds.width = parseInt(displayLength * 0.25);
         bounds.height = parseInt(displayLength * 0.15);
         bounds.minWidth = bounds.width;
@@ -389,38 +394,41 @@ function boundsPositionCheck(bounds) {
 
 // set focusable
 function setFocusable(value = true) {
-  windowList['index']?.setFocusable(value);
+  try {
+    getWindow('index').setFocusable(value);
+  } catch (error) {
+    error;
+  }
+}
+
+// close window
+function closeWindow(windowName) {
+  try {
+    getWindow(windowName).close();
+    return false;
+  } catch (error) {
+    error;
+    return true;
+  }
 }
 
 // restart window
 function restartWindow(windowName, data) {
   try {
     closeWindow(windowName);
-    throw null;
   } catch (error) {
     error;
-    createWindow(windowName, data);
   }
-}
-
-// close window
-function closeWindow(windowName) {
-  windowList[windowName].close();
-}
-
-// get window
-function getWindow(windowName) {
-  return windowList[windowName];
-}
-
-// set window
-function setWindow(windowName, myWindow) {
-  windowList[windowName] = myWindow;
+  createWindow(windowName, data);
 }
 
 // send
 function send(windowName, channel, ...args) {
-  windowList[windowName]?.webContents?.send(channel, ...args);
+  try {
+    getWindow(windowName).webContents.send(channel, ...args);
+  } catch (error) {
+    error;
+  }
 }
 
 // send index
@@ -430,10 +438,10 @@ function sendIndex(channel, ...args) {
 
 // for each window
 function forEachWindow(callback = () => {}) {
-  const windowNames = Object.keys(windowList);
+  const windowNames = Object.keys(windowIdList);
   windowNames.forEach((windowName) => {
     try {
-      callback(windowList[windowName]);
+      callback(getWindow(windowName));
     } catch (error) {
       error;
     }
@@ -442,10 +450,14 @@ function forEachWindow(callback = () => {}) {
 
 // open DevTools
 function openDevTools() {
-  if (windowList['index']?.webContents?.isDevToolsOpened()) {
-    windowList['index']?.webContents?.closeDevTools();
-  } else {
-    windowList['index']?.webContents?.openDevTools({ mode: 'detach' });
+  const window = BrowserWindow.getFocusedWindow();
+
+  if (window) {
+    if (window.webcontents.isDevToolsOpened()) {
+      window.webcontents.closeDevTools();
+    } else {
+      window.webcontents.openDevTools({ mode: 'detach' });
+    }
   }
 }
 
@@ -481,18 +493,16 @@ function consoleLog(text) {
 
 // module exports
 module.exports = {
+  setWindow,
+  getWindow,
   createWindow,
   getWindowSize,
   setFocusable,
   restartWindow,
   closeWindow,
-
-  setWindow,
-  getWindow,
   send,
   sendIndex,
   forEachWindow,
-
   openDevTools,
   consoleLog,
 };

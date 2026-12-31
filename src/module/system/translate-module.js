@@ -106,8 +106,6 @@ async function translateLLM(name = '', text = '', translation = {}, table = []) 
 
     responseObject.name = removeHonorific(responseObject.name + '', table, 1).replace(/[\r\n\t]/g, '');
     responseObject.text = removeHonorific(responseObject.text + '', table, 1).replace(/[\r\n\t]/g, '');
-  } else {
-    responseObject = { name: 'Error', text: 'Response is empty.' };
   }
 
   return responseObject;

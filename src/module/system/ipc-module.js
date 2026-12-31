@@ -220,10 +220,7 @@ function setSystemChannel() {
 function setWindowChannel() {
   // create window
   ipcMain.on('create-window', (event, windowName, data = null) => {
-    try {
-      windowModule.closeWindow(windowName);
-    } catch (error) {
-      error;
+    if (windowModule.closeWindow(windowName)) {
       windowModule.createWindow(windowName, data);
     }
   });

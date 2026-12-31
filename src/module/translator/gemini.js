@@ -63,15 +63,20 @@ async function translate(name = '', text = '', source = 'Japanese', target = 'Ch
   ];
 
   // request
+  const requestConfig = {
+    systemInstruction: {
+      parts: [{ text: prompt }],
+    },
+    safetySettings: safetySettings,
+  };
+  const thinkingConfig = getThinkingConfig(model, config.api.geminiThinkingLevel);
+  if (thinkingConfig) {
+    requestConfig.thinkingConfig = thinkingConfig;
+  }
   const response = await ai.models.generateContent({
     model: model,
     contents: contents,
-    config: {
-      systemInstruction: {
-        parts: [{ text: prompt }],
-      },
-      safetySettings: safetySettings,
-    },
+    config: requestConfig,
   });
   const responseText = aiFunction.getJsonText(getResponseText(response));
 
@@ -114,15 +119,20 @@ async function getImageText(imageBase64 = '', language = 'Japanese') {
       { text: prompt },
     ];
 
+    const requestConfig = {
+      systemInstruction: {
+        parts: [{ text: prompt }],
+      },
+      safetySettings: safetySettings,
+    };
+    const thinkingConfig = getThinkingConfig(model, config.api.geminiThinkingLevel);
+    if (thinkingConfig) {
+      requestConfig.thinkingConfig = thinkingConfig;
+    }
     const response = await ai.models.generateContent({
       model: model,
       contents: contents,
-      config: {
-        systemInstruction: {
-          parts: [{ text: prompt }],
-        },
-        safetySettings: safetySettings,
-      },
+      config: requestConfig,
     });
     const responseText = getResponseText(response);
     return responseText;
@@ -161,6 +171,37 @@ function createChatHistory(historyIndex = 'default') {
   }
 
   return chatHistory;
+}
+
+// get thinking config
+function getThinkingConfig(model = '', level = 'default') {
+  if (!level || level === 'default') {
+    return undefined;
+  }
+
+  if (/gemini-2\.5/i.test(model)) {
+    const budgetTable = {
+      off: /pro/i.test(model) ? 128 : 0,
+      minimal: 512,
+      low: 1024,
+      medium: 8192,
+      high: 24576,
+      xhigh: 32768,
+    };
+    if (Object.prototype.hasOwnProperty.call(budgetTable, level)) {
+      return { thinkingBudget: budgetTable[level] };
+    }
+    return undefined;
+  }
+
+  const validLevels = ['minimal', 'low', 'medium', 'high', 'xhigh'];
+  if (level === 'off') {
+    return { thinkingLevel: 'minimal' };
+  }
+  if (validLevels.includes(level)) {
+    return { thinkingLevel: level };
+  }
+  return undefined;
 }
 
 // get response text

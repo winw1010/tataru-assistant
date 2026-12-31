@@ -25,7 +25,6 @@
     "@google/genai": "^2.32.0",
     "axios": "^1.21.0",
     "cohere-ai": "^8.3.0",
-    "crypto-js": "^4.2.0",
     "node-stream-zip": "^1.16.0",
     "nodejs-file-downloader": "^4.13.0",
     "ollama": "^0.6.4",

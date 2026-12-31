@@ -50,6 +50,11 @@ async function setView() {
 
   // change UI text
   ipcRenderer.send('change-ui-text');
+
+  // auto-load gemini models if api key exists
+  if (document.getElementById('input-gemini-api-key').value.trim()) {
+    loadGeminiModels(false);
+  }
 }
 
 // set event
@@ -85,6 +90,19 @@ function setEvent() {
     }
 
     document.getElementById('div-' + googleVisionType).hidden = false;
+  };
+
+  // select-gemini-model-list
+  document.getElementById('select-gemini-model-list').onchange = () => {
+    const value = document.getElementById('select-gemini-model-list').value;
+    if (value && value !== 'gemini-model-select') {
+      document.getElementById('input-gemini-model').value = value;
+    }
+  };
+
+  // input-gemini-model
+  document.getElementById('input-gemini-model').oninput = () => {
+    syncGeminiModelSelect();
   };
 }
 
@@ -125,6 +143,11 @@ function setButton() {
       document.getElementById(page.id).hidden = true;
     });
     document.getElementById(value).hidden = false;
+  };
+
+  // get gemini models
+  document.getElementById('button-get-gemini-models').onclick = async () => {
+    await loadGeminiModels(true);
   };
 
   // open google credential
@@ -217,6 +240,9 @@ async function readConfig() {
   // read options
   readOptions(config);
 
+  // sync gemini model select
+  syncGeminiModelSelect();
+
   // channel
   readChannel(config, chatCode);
 
@@ -292,6 +318,70 @@ function resetApp(config) {
 
   // set global shortcut
   ipcRenderer.send('set-global-shortcut');
+}
+
+// sync gemini model select
+function syncGeminiModelSelect() {
+  const currentModel = document.getElementById('input-gemini-model').value.trim();
+  const select = document.getElementById('select-gemini-model-list');
+  const hasMatch =
+    currentModel !== 'gemini-model-select' &&
+    Array.from(select.options).some((option) => option.value === currentModel);
+
+  select.value = hasMatch ? currentModel : 'gemini-model-select';
+}
+
+// load gemini models
+async function loadGeminiModels(showError = false) {
+  const apiKey = document.getElementById('input-gemini-api-key').value.trim();
+  if (!apiKey) {
+    if (showError) {
+      await ipcRenderer.invoke('show-info', '請先輸入 Gemini API Key。\nPlease enter Gemini API Key first.', ['OK']);
+    }
+    return;
+  }
+
+  const button = document.getElementById('button-get-gemini-models');
+  button.disabled = true;
+
+  try {
+    const result = await ipcRenderer.invoke('get-gemini-models', apiKey);
+    if (!result?.success) {
+      if (showError) {
+        await ipcRenderer.invoke('show-info', result?.error || 'Failed to load Gemini models.', ['OK']);
+      }
+      return;
+    }
+
+    const select = document.getElementById('select-gemini-model-list');
+    const placeholderText = select.querySelector('option[value="gemini-model-select"]')?.textContent || '';
+
+    select.innerHTML = '';
+
+    const placeholderOption = document.createElement('option');
+    placeholderOption.value = 'gemini-model-select';
+    placeholderOption.disabled = true;
+    placeholderOption.selected = true;
+    placeholderOption.textContent = placeholderText;
+    select.appendChild(placeholderOption);
+
+    const models = Array.isArray(result.models) ? result.models : [];
+    for (let index = 0; index < models.length; index++) {
+      const model = models[index];
+      const option = document.createElement('option');
+      option.value = model.id;
+      option.textContent = model.displayName && model.displayName !== model.id ? `${model.id} (${model.displayName})` : model.id;
+      select.appendChild(option);
+    }
+
+    syncGeminiModelSelect();
+
+    if (showError && models.length === 0) {
+      await ipcRenderer.invoke('show-info', '找不到可用的 Gemini 模型。\nNo available Gemini models found.', ['OK']);
+    }
+  } finally {
+    button.disabled = false;
+  }
 }
 
 // set on input event

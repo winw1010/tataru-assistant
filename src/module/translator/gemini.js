@@ -168,8 +168,51 @@ function getResponseText(response) {
   return response.text;
 }
 
+// get model list
+async function getModelList(apiKey = '') {
+  const key = (apiKey || configModule.getConfig().api.geminiApiKey || '').trim();
+  if (!key) {
+    throw new Error('Gemini API Key is empty.');
+  }
+
+  const ai = new GoogleGenAI({ apiKey: key });
+  const pager = await ai.models.list({ config: { pageSize: 100 } });
+  const modelMap = new Map();
+
+  for await (const model of pager) {
+    const methods = model.supportedActions || model.supportedGenerationMethods;
+    if (Array.isArray(methods) && !methods.includes('generateContent')) {
+      continue;
+    }
+
+    const id = (model.name || '').replace(/^models\//, '').trim();
+    if (!id || !isTranslationModel(id, model.displayName || '') || modelMap.has(id)) {
+      continue;
+    }
+
+    modelMap.set(id, {
+      id,
+      displayName: model.displayName || id,
+    });
+  }
+
+  return Array.from(modelMap.values()).sort((a, b) => a.id.localeCompare(b.id));
+}
+
+// is translation model
+function isTranslationModel(id = '', displayName = '') {
+  if (!/^gemini-/i.test(id)) {
+    return false;
+  }
+  if (/nano[\s-]*banana/i.test(displayName)) {
+    return false;
+  }
+  return !/(?:^|-)(?:image|tts|audio|live|embedding|robotics|computer-use|deep-research|vision|nano-banana|banana)(?:-|$)/i.test(id);
+}
+
 // module exports
 module.exports = {
   exec,
   getImageText,
+  getModelList,
 };
